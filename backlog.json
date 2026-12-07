@@ -140,7 +140,7 @@
       "doc": null,
       "done_at": "2026-10-30",
       "must": "사람의 수동 조작 없이 복구되어야 한다.",
-      "memo": "[2026-10-30] 검증 완료: Windows 작업 스케줄러 XML(BootTrigger, SYSTEM 계정 S-1-5-18, HighestAvailable, PT0S, RestartOnFailure 3회) 및 등록/해제 PowerShell 스크립트, verify_autostart 검증기 구현. 단위/통합 테스트 10건(전체 49건) 통과. ruff/mypy/compileall 통과. code_reviewer PASS 확인."
+      "memo": "[2026-10-30] 검증 완료: Windows 작업 스케줄러 XML(BootTrigger, SYSTEM 계정 S-1-5-18, HighestAvailable, PT0S, RestartOnFailure 3회) 및 등록/해제 PowerShell 스크립트, verify_autostart 검증기 구현. 단위/통합 테스트 10건(전체 49건) 통과. ruff/mypy/compileall 통과. code_reviewer PASS 확인.\n[2026-11-23] 회귀 또는 추가 요구: LB-068 Linux systemd 유닛의 외부 systemd-migration 경로 유실로 부팅 자동 시작 실패"
     },
     {
       "id": "LB-008",
@@ -1101,6 +1101,22 @@
       "done_at": "2026-11-19",
       "must": "정렬은 KST 파싱 시각(ZonedDateTime) 내림차순을 기준으로 하며, 기존 서버 API 정렬·응답 계약과 예약 5가지 상태 뱃지·수정/취소 버튼 노출 규칙·쉬는 기간 삭제 기능을 깨뜨리지 않는다.",
       "memo": "[2026-11-19] 구현 완료 및 정적/계약 검증: ListDisplayLogic(시작 시각 내림차순 정렬·지난 항목 판정), ReservationListActivity·OffPeriodListActivity(정렬 및 지난/종료 카드 surface_past #E5E7EB·border_past #D1D5DB 적용), ListDisplayLogicTest·test_android_lb067_list_sorting_and_past_style.py 추가. test_android_*.py 70건 OK, ruff/mypy(92 files)/compileall 통과, 모든 변경 파일 288줄 이하. 미검증(in_progress 유지): Ubuntu 호스트에 JDK·Gradle·Android SDK 미설치로 Gradle 빌드·Kotlin JUnit 테스트(ListDisplayLogicTest)·실기기 UI 화면 검증 미실행.\n[2026-11-19] 검증: JDK 17·Gradle 8.7·Android SDK 34·에뮬레이터 설치 후 gradle testDebugUnitTest(56/56, ListDisplayLogicTest 5/5 포함)·assembleDebug·apksigner 서명 일치 확인. 모의 서버(http://10.0.2.2:18080) 연동 Android API 34 에뮬레이터(1080x2400) 실화면에서 예약 목록(예정·지난 섹션 각 scheduledAt 내림차순, 지난 예약 회색 카드 배경) 및 쉬는 기간 목록(startAt 내림차순, 종료 항목 회색 카드 배경) 스크린샷 확인 완료."
+    },
+    {
+      "id": "LB-068",
+      "reqs": ["REQ-026"],
+      "status": "done",
+      "priority": "핵심",
+      "category": "서버기반",
+      "title": "Linux systemd 자동 시작 및 워치독 스크립트 저장소 내장화",
+      "done_when": "smart-things-server.service와 smart-things-watchdog.service가 삭제된 외부 systemd-migration 경로 대신 저장소 내 server/deploy/ 스크립트를 사용해 기동되고, GET /health가 HTTP 200을 반환하며 100.103.102.76:8080 접속 및 워치독 검사가 통과한다",
+      "where": "server/deploy/, tests/",
+      "parent": null,
+      "deps": ["LB-007", "LB-065"],
+      "doc": null,
+      "done_at": "2026-11-23",
+      "must": "기존 Windows 배포 스크립트(server/deploy/*.ps1, task_definition.xml)와 테스트를 유지하고, Linux systemd 유닛이 외부 임시 디렉터리에 의존하지 않아야 한다",
+      "memo": "[2026-11-23] 회귀 또는 추가 요구: 기존 LB-007\n[2026-11-23] 검증: ruff/mypy(94 files)/compileall 통과, test_linux_systemd 8건 OK, systemd user 유닛(smart-things-server.service, smart-things-watchdog.service) 설치 및 재시작·워치독 복구(stopped -> watchdog -> active) 검증, http://100.103.102.76:8080/health 200(smartthings_ok=true, scheduler_running=true) 및 /api/reservations, /api/off-periods, /api/water-tracker 200 확인"
     },
     {
       "id": "LB-069",

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/jongkwangyun/smart-things/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### Features
+
+* **android:** 예약·쉬는 기간 목록 시작 시각 내림차순 정렬 및 지난 항목 회색 배경 표시 (LB-067) ([1daf525](https://github.com/jongkwangyun/smart-things/commit/1daf52583cecf52845f6362563393e51393272a7))
+
+
+### Bug Fixes
+
+* **deploy:** Linux systemd 자동 시작과 워치독을 저장소에 포함 (LB-068) ([4f467bb](https://github.com/jongkwangyun/smart-things/commit/4f467bb61539f52e4ec12c2c4eb2c60493952746))
+* 확인된 물청소만 세션당 한 번 집계 (LB-069) ([f0afd39](https://github.com/jongkwangyun/smart-things/commit/f0afd391a1c2425dcc4e5a74546061451bff4c38))
+
 ## [1.1.0](https://github.com/jongkwangyun/smart-things/compare/v1.0.0...v1.1.0) (2026-11-19)
 
 

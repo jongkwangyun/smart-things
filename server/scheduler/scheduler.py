@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from server.models import (
-    CLEANING_TYPE_VACUUM,
     DEFAULT_CLEANING_TYPE,
     STATUS_FAILED,
     STATUS_MISSED,
@@ -270,14 +269,6 @@ class ReservationScheduler:
         op_state = getattr(status, "operating_state", None) or "cleaning"
         r.status, r.last_device_state, r.updated_at = STATUS_SUCCESS, str(op_state), now
         self.storage.save_reservation(r)
-        try:
-            if self.water_session_tracker is not None:
-                self.water_session_tracker.notify_reservation_success(r.id, getattr(r, "cleaning_type", None), now)
-            elif self.water_service is not None:
-                is_mop = getattr(r, "cleaning_type", DEFAULT_CLEANING_TYPE) != CLEANING_TYPE_VACUUM
-                self.water_service.record_mop_clean(is_mop=is_mop)
-        except Exception as e:
-            self.logger.warning("물청소 기록 처리 실패: %s", e)
         self.logger.info(
             "청소 시작 확인 완료 (성공): res_id=%s, reserved_at=%s, state=%s",
             r.id, format_kst(r.reserved_at), r.last_device_state,

@@ -349,7 +349,9 @@ class TestSchedulerLB061(unittest.TestCase):
         )
 
         # 1) AutoStopWatcher.return_to_home()가 401 발생 -> failure_count == 1 및 백오프 진입
-        cleaning_st = DeviceStatus(device_id=DEFAULT_DEVICE_ID, operating_state="cleaning", is_online=True)
+        cleaning_st = DeviceStatus(
+            device_id=DEFAULT_DEVICE_ID, operating_state="cleaning", is_online=True, cleaning_type="mopAfterVacuum",
+        )
         with patch.object(client, "get_device_status", return_value=cleaning_st):
             with patch.object(client, "return_to_home", side_effect=SmartThingsAuthError("401")):
                 scheduler.step(self.base_time)

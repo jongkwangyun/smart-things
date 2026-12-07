@@ -30,11 +30,12 @@ class MockSmartThingsClient:
         return DeviceStatus(
             device_id=device_id,
             operating_state=self.operating_state,
+            cleaning_type="mopAfterVacuum",
             raw_status={
                 "components": {
                     "main": {
                         "robotCleanerOperatingState": {"operatingState": {"value": self.operating_state}},
-                        "robotCleanerMovement": {"movement": {"value": "cleaning"}},
+                        "robotCleanerMovement": {"movement": {"value": self.operating_state}},
                     }
                 }
             },
@@ -161,6 +162,10 @@ class TestWaterAlert(unittest.TestCase):
         self.assertEqual(r1.status, STATUS_SUCCESS)
         self.assertEqual(self.water_service.get_tracker().mop_clean_count, 1)
         self.assertEqual(len(self.fcm_client.dispatched_messages), 0)
+
+        client.operating_state = "charging"
+        scheduler.step()
+        client.operating_state = "cleaning"
 
         # 2차 예약 성공 -> 물걸레 카운트 2(=N) 도달 -> 알림 발송!
         res2 = self.storage.save_reservation(

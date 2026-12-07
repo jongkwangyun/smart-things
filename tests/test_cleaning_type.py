@@ -251,7 +251,9 @@ class TestSchedulerCleaningTypeExecution(unittest.TestCase):
         ])
 
     def test_vacuum_does_not_increment_mop_clean_count(self) -> None:
-        self.client.get_device_status = lambda d: DeviceStatus(device_id=d, operating_state="cleaning")  # type: ignore[assignment]
+        self.client.get_device_status = lambda d: DeviceStatus(  # type: ignore[assignment]
+            device_id=d, operating_state="cleaning", cleaning_type=CLEANING_TYPE_VACUUM,
+        )
         water = self.scheduler.water_service
         assert water is not None
         water.refill_water()
@@ -268,14 +270,18 @@ class TestSchedulerCleaningTypeExecution(unittest.TestCase):
         self.assertEqual(water.get_tracker().mop_clean_count, 0)
 
     def test_mop_and_combinations_increment_mop_clean_count(self) -> None:
-        self.client.get_device_status = lambda d: DeviceStatus(device_id=d, operating_state="cleaning")  # type: ignore[assignment]
         water = self.scheduler.water_service
         assert water is not None
         water.refill_water()
 
         mop_types = [CLEANING_TYPE_MOP, CLEANING_TYPE_VACUUM_AND_MOP, CLEANING_TYPE_MOP_AFTER_VACUUM]
+        status = DeviceStatus(device_id="dev-jetbot")
+        self.client.get_device_status = lambda _: status  # type: ignore[assignment]
         for idx, ctype in enumerate(mop_types):
             res_time = datetime(2026, 11, 12, 17, idx, tzinfo=KST)
+            self.scheduler.step(now=res_time - timedelta(seconds=1))
+            status.operating_state = "cleaning"
+            status.cleaning_type = ctype
             self.storage.save_reservation(Reservation(
                 id=f"res-mop-{idx}", reserved_at=res_time, status=STATUS_SCHEDULED,
                 cleaning_type=ctype, executed_at=res_time,
@@ -285,6 +291,7 @@ class TestSchedulerCleaningTypeExecution(unittest.TestCase):
             assert res is not None
             self.assertEqual(res.status, STATUS_SUCCESS)
             self.assertEqual(water.get_tracker().mop_clean_count, idx + 1)
+            status.operating_state = "charging"
 
 
 if __name__ == "__main__":

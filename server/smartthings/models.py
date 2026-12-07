@@ -25,7 +25,7 @@ class DeviceStatus:
     dust_filter_status: str = "normal"
     dust_bag_status: str = "normal"
     motor_filter_status: str = "normal"
-    cleaning_type: str = "mopAfterVacuum"
+    cleaning_type: str = ""
     raw_status: dict[str, Any] = field(default_factory=dict)
     checked_at: str = ""
 
@@ -34,6 +34,14 @@ class DeviceStatus:
             f"기기 ID: {self.device_id} | 모델: {self.model} | 상태: {self.operating_state} | "
             f"배터리: {self.battery}% | 전원: {self.switch} | 온라인: {self.is_online}"
         )
+
+
+def extract_cleaning_type(main: dict[str, Any]) -> str:
+    """기기 응답에 기록된 청소 방식만 반환한다."""
+    capability = main.get("samsungce.robotCleanerCleaningType")
+    attribute = capability.get("cleaningType") if isinstance(capability, dict) else None
+    value = attribute.get("value") if isinstance(attribute, dict) else attribute
+    return value if isinstance(value, str) else ""
 
 
 def make_simulated_status(

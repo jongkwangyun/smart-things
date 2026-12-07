@@ -10,6 +10,7 @@ from server.smartthings.auth import SmartThingsTokenManager
 from server.smartthings.models import (
     SUPPORTED_OPERATING_STATES,
     DeviceStatus,
+    extract_cleaning_type,
     make_simulated_status,
     parse_failure_reason,
 )
@@ -242,7 +243,8 @@ class SmartThingsClient:
         main = components.get("main", {})
         station = components.get("station", {})
 
-        op_state = main.get("robotCleanerOperatingState", {}).get("operatingState", {}).get("value", "idle")
+        operating = main.get("robotCleanerOperatingState") or main.get("samsungce.robotCleanerOperatingState", {})
+        op_state = operating.get("operatingState", {}).get("value", "idle")
         try:
             battery = int(main.get("battery", {}).get("battery", {}).get("value", 100))
         except (ValueError, TypeError):
@@ -257,17 +259,11 @@ class SmartThingsClient:
         motor_filter = (
             main.get("samsungce.robotCleanerMotorFilter", {}).get("motorFilterStatus", {}).get("value", "normal")
         )
-        cleaning_type = (
-            main.get("samsungce.robotCleanerCleaningType", {})
-            .get("cleaningType", {})
-            .get("value", "mopAfterVacuum")
-        )
-
         return DeviceStatus(
             device_id=device_id, model="VR7MD97716G", name="Bespoke AI Combo",
             operating_state=str(op_state), battery=battery, is_online=True,
             switch=str(switch_val), dust_filter_status=str(filter_val),
             dust_bag_status=str(dust_bag), motor_filter_status=str(motor_filter),
-            cleaning_type=str(cleaning_type),
+            cleaning_type=extract_cleaning_type(main),
             raw_status=data, checked_at=format_kst(now_kst()),
         )
